@@ -8,11 +8,11 @@ public class ArticleForm : IValidatableObject
     public int Version { get; set; }
     public Guid ClientRequestId { get; set; } = Guid.NewGuid();
     [Required(ErrorMessage="Введіть назву."),StringLength(160,MinimumLength=5,ErrorMessage="Назва має містити від 5 до 160 символів.")]
-    [Display(Name="Назва матеріалу")] public string Title { get; set; } = "";
+    [Display(Name="Назва матеріалу")] public string Title { get; set => field = value?.Trim() ?? ""; } = "";
     [Required(ErrorMessage="Додайте короткий опис."),StringLength(500,MinimumLength=20,ErrorMessage="Короткий опис: від 20 до 500 символів.")]
-    [Display(Name="Короткий опис")] public string Summary { get; set; } = "";
+    [Display(Name="Короткий опис")] public string Summary { get; set => field = value?.Trim() ?? ""; } = "";
     [Required(ErrorMessage="Додайте основний текст."),StringLength(20000,MinimumLength=50,ErrorMessage="Основний текст: від 50 до 20 000 символів.")]
-    [Display(Name="Основний текст")] public string Body { get; set; } = "";
+    [Display(Name="Основний текст")] public string Body { get; set => field = value?.Trim() ?? ""; } = "";
     [Required(ErrorMessage="Оберіть рубрику."),Range(1,int.MaxValue,ErrorMessage="Оберіть рубрику.")]
     [Display(Name="Рубрика")] public int CategoryId { get; set; }
     public int[] TagIds { get; set; } = [];
@@ -20,7 +20,7 @@ public class ArticleForm : IValidatableObject
     [Display(Name="Посилання на джерело фактів")] public string SourceUrl { get; set; } = "";
     [Display(Name="Ілюстрація")] public string CoverKey { get; set; } = "orbit";
     [Required(ErrorMessage="Опишіть ілюстрацію для читача."),StringLength(250,MinimumLength=5)]
-    [Display(Name="Альтернативний текст ілюстрації")] public string ImageAlt { get; set; } = "";
+    [Display(Name="Альтернативний текст ілюстрації")] public string ImageAlt { get; set => field = value?.Trim() ?? ""; } = "";
     public IEnumerable<ValidationResult> Validate(ValidationContext context)
     {
         if(!Uri.TryCreate(SourceUrl,UriKind.Absolute,out var uri) || (uri.Scheme!="https" && uri.Scheme!="http"))
@@ -39,7 +39,7 @@ public class LoginForm
 }
 public class RegisterForm : LoginForm
 {
-    [Required,StringLength(100,MinimumLength=2),Display(Name="Ім’я для публікацій")] public string DisplayName { get; set; } = "";
+    [Required,StringLength(100,MinimumLength=2),Display(Name="Ім’я для публікацій")] public string DisplayName { get; set => field = value?.Trim() ?? ""; } = "";
     [Required,Compare(nameof(Password),ErrorMessage="Паролі не збігаються."),DataType(DataType.Password),Display(Name="Повторіть пароль")] public string ConfirmPassword { get; set; } = "";
 }
 public record CatalogView(List<Article> Articles,List<Category> Categories,string Query,int? CategoryId,int Page,int Total);

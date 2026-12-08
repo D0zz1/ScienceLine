@@ -1,7 +1,11 @@
 {
   "result": "PASS",
-  "article_id": 15,
-  "run_id": "E2E-2ca3a71523",
-  "verification": "Published title and complete body remain available after terminating and starting the .NET backend",
-  "new_process_pid": 20700
+  "article_id": 10,
+  "run_id": "E2E-680e7ad8d2",
+  "old_process_pid": 12000,
+  "new_process_pid": 3916,
+  "http_status": 200,
+  "title_exact_match": true,
+  "body_paragraphs_exact_match": 3,
+  "verification": "Same article URL, exact title and all nonempty body paragraphs in order after restarting the backend."
 }

@@ -31,6 +31,16 @@ def check(name,fn):
     try:detail=fn();results.append({'id':f'T{len(results)+1:02}','name':name,'result':'PASS','detail':detail,'ms':round((time.perf_counter()-start)*1000,2)})
     except Exception as e:results.append({'id':f'T{len(results)+1:02}','name':name,'result':'FAIL','detail':str(e),'ms':round((time.perf_counter()-start)*1000,2)});raise
 def expect(value,target):assert value==target,(value,target);return str(value)
+def check_replay(client, path, payload, article_id, kind, expected_kind_count):
+    query = f"""SELECT count(*),count(*) FILTER (WHERE "Kind"='{kind}')
+                FROM "EditorialDecisions" WHERE "ArticleId"={article_id}"""
+    before = sql(query)
+    assert int(before.split('|')[1]) == expected_kind_count, before
+    status = client.post(path, payload)[0]
+    after = sql(query)
+    assert status == 302 and before == after, (status, before, after)
+    return {'status': status, 'kind': kind, 'total_and_kind_before': before, 'total_and_kind_after': after}
+
 guest=Client();author=Client();second=Client();editor=Client();reader=Client()
 for _ in range(80):
     try:
@@ -70,10 +80,10 @@ try:
     check('Revision history contains two snapshots',lambda:expect(sql(f'SELECT count(*) FROM "ArticleRevisions" WHERE "ArticleId"={aid}'),'2'))
     diff=author.get(f'/history/{aid}?from=1&to=2');check('Text comparison displays added paragraph',lambda:expect(diff[0]==200 and 'diff-added' in diff[1],True))
     current=int(sql(f'SELECT "Version" FROM "Articles" WHERE "Id"={aid}'));stoken=author.token(f'/author/{aid}');author.post(f'/author/{aid}/submit',{'__RequestVerificationToken':stoken,'version':current})
-    check('Repeated submission does not duplicate decision',lambda:expect(author.post(f'/author/{aid}/submit',{'__RequestVerificationToken':stoken,'version':current})[0],302))
+    check('Repeated submission does not duplicate decision',lambda:check_replay(author,f'/author/{aid}/submit',{'__RequestVerificationToken':stoken,'version':current},aid,'Submitted',2))
     current=int(sql(f'SELECT "Version" FROM "Articles" WHERE "Id"={aid}'));etoken=editor.token(f'/editor/{aid}');payload={'__RequestVerificationToken':etoken,'version':current}
     check('Editor publishes reviewed article',lambda:expect(editor.post(f'/editor/{aid}/publish',payload)[0],302))
-    check('Repeated publication is idempotent',lambda:expect(editor.post(f'/editor/{aid}/publish',payload)[0],302))
+    check('Repeated publication is idempotent',lambda:check_replay(editor,f'/editor/{aid}/publish',payload,aid,'Published',1))
     check('Publication event exists once',lambda:expect(sql(f'SELECT count(*) FROM "EditorialDecisions" WHERE "ArticleId"={aid} AND "Kind"=\'Published\''),'1'))
     check('Published material becomes public',lambda:expect(guest.get(f'/articles/{aid}')[0],200))
     check('Search finds published title',lambda:expect(run in html.unescape(guest.get('/articles?q='+run)[1]),True))
@@ -90,7 +100,14 @@ try:
         t=time.perf_counter();assert guest.get('/articles')[0]==200;timings.append((time.perf_counter()-t)*1000)
     perf={'requests':50,'concurrency':1,'median_ms':round(statistics.median(timings),2),'p95_ms':round(sorted(timings)[47],2),'min_ms':round(min(timings),2),'max_ms':round(max(timings),2),'scope':'Loopback HTTP, warm application, small demo database; not a load capacity claim'}
     check('50 warm catalogue requests completed',lambda:perf)
-    marker={'run_id':run,'article_id':aid,'title':form['Title'],'request_id':key,'revision_count':2,'status':'Published'}
+    for field,minimum in [('Title',5),('Summary',20),('Body',50),('ImageAlt',5)]:
+        padded_value='  '+'x'*(minimum-1)+'  '
+        check(f'{field}: padded short value rejected',lambda field=field,value=padded_value:expect(
+            author.post('/author/create',dict(form,ClientRequestId=str(uuid.uuid4()),**{field:value}))[0],400))
+    registration={'Email':run+'@scienceline.example','Password':cfg['DemoPassword'],'ConfirmPassword':cfg['DemoPassword'],
+                  'DisplayName':'  X  ','__RequestVerificationToken':guest.token('/account/register')}
+    check('DisplayName: padded short value rejected',lambda:expect(guest.post('/account/register',registration)[0],400))
+    marker={'run_id':run,'article_id':aid,'title':form['Title'],'request_id':key, 'body':edit['Body'],'backend_pid':int(Path('.local/server.pid').read_text(encoding='utf-8-sig'))}
     Path('.local/persistence-marker.json').write_text(json.dumps(marker,ensure_ascii=False,indent=2),encoding='utf-8')
 finally:
     report={'run_id':run,'time_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'base_url':base,'database':'PostgreSQL 17.11 (real server)','tests':results,'passed':sum(x['result']=='PASS' for x in results),'failed':sum(x['result']=='FAIL' for x in results)}

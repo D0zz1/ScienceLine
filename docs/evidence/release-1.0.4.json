@@ -1,0 +1,43 @@
+{
+  "date": "2026-12-08",
+  "scope": "Повторна локальна перевірка вихідного коду, розпакованого з архіву подання",
+  "unit_tests": {
+    "passed": 18,
+    "failed": 0
+  },
+  "http_tests": {
+    "passed": 46,
+    "failed": 0
+  },
+  "browser_checks": {
+    "passed": 8,
+    "browser": "Microsoft Edge (Chromium) headless",
+    "checks": [
+      "Desktop public home rendered",
+      "Search empty state visible",
+      "Server validation messages visible",
+      "390px home has no horizontal overflow",
+      "390px catalogue has no horizontal overflow",
+      "390px author form has no horizontal overflow",
+      "Editor review queue rendered",
+      "No page JavaScript exceptions"
+    ]
+  },
+  "after_backend_restart": {
+    "result": "PASS",
+    "http_status": 200,
+    "title_exact_match": true,
+    "body_paragraphs_exact_match": 3
+  },
+  "test_database_clone": {
+    "result": "PASS",
+    "application_role": "scienceline",
+    "provisioning_role": "postgres",
+    "owner": "scienceline",
+    "createdb": false,
+    "superuser": false,
+    "migrations": 1
+  },
+  "tested_version": "1.0.3-revision.1-local",
+  "release": "v1.0.4"
+}

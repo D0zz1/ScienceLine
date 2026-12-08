@@ -1,7 +1,7 @@
 {
-  "run_id": "E2E-2ca3a71523",
-  "time_utc": "2026-10-28T13:39:19.708969+00:00",
-  "base_url": "http://127.0.0.1:5180",
+  "run_id": "E2E-680e7ad8d2",
+  "time_utc": "2026-11-23T16:00:54.207840+00:00",
+  "base_url": "http://127.0.0.1:55381",
   "database": "PostgreSQL 17.11 (real server)",
   "tests": [
     {
@@ -9,84 +9,84 @@
       "name": "Public catalogue reads PostgreSQL",
       "result": "PASS",
       "detail": "200",
-      "ms": 119.71
+      "ms": 245.32
     },
     {
       "id": "T02",
       "name": "Guest editor access requires sign-in",
       "result": "PASS",
       "detail": "302",
-      "ms": 4.88
+      "ms": 5.7
     },
     {
       "id": "T03",
       "name": "Reader has no editorial permission",
       "result": "PASS",
       "detail": "403",
-      "ms": 4.99
+      "ms": 6.73
     },
     {
       "id": "T04",
       "name": "Author cannot impersonate editor",
       "result": "PASS",
       "detail": "403",
-      "ms": 2.4
+      "ms": 3.0
     },
     {
       "id": "T05",
       "name": "POST without CSRF is rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 7.65
+      "ms": 8.83
     },
     {
       "id": "T06",
       "name": "Empty title rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 10.79
+      "ms": 13.62
     },
     {
       "id": "T07",
       "name": "Empty body rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 4.3
+      "ms": 6.28
     },
     {
       "id": "T08",
       "name": "Non-HTTP source rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 5.01
+      "ms": 7.51
     },
     {
       "id": "T09",
       "name": "Unknown category rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 18.11
+      "ms": 20.86
     },
     {
       "id": "T10",
       "name": "Unknown tag rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 65.81
+      "ms": 67.91
     },
     {
       "id": "T11",
       "name": "Missing image alternative rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 4.29
+      "ms": 4.83
     },
     {
       "id": "T12",
       "name": "Unknown illustration rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 3.71
+      "ms": 22.85
     },
     {
       "id": "T13",
@@ -100,105 +100,105 @@
       "name": "Draft is invisible at public direct URL",
       "result": "PASS",
       "detail": "404",
-      "ms": 3.23
+      "ms": 26.78
     },
     {
       "id": "T15",
       "name": "Foreign draft details are denied",
       "result": "PASS",
       "detail": "404",
-      "ms": 57.68
+      "ms": 59.11
     },
     {
       "id": "T16",
       "name": "Foreign history is denied",
       "result": "PASS",
       "detail": "404",
-      "ms": 17.92
+      "ms": 19.61
     },
     {
       "id": "T17",
       "name": "Overposted state ignored by DTO",
       "result": "PASS",
       "detail": "Draft",
-      "ms": 50.05
+      "ms": 61.91
     },
     {
       "id": "T18",
       "name": "Same request ID returns same draft",
       "result": "PASS",
-      "detail": "/author/15",
-      "ms": 4.78
+      "detail": "/author/10",
+      "ms": 5.98
     },
     {
       "id": "T19",
       "name": "Unique request key stored once",
       "result": "PASS",
       "detail": "1",
-      "ms": 49.49
+      "ms": 60.02
     },
     {
       "id": "T20",
       "name": "Foreign draft submission denied",
       "result": "PASS",
       "detail": "404",
-      "ms": 27.38
+      "ms": 37.09
     },
     {
       "id": "T21",
       "name": "Author submits current version",
       "result": "PASS",
       "detail": "302",
-      "ms": 42.69
+      "ms": 31.15
     },
     {
       "id": "T22",
       "name": "Draft cannot be edited during review",
       "result": "PASS",
       "detail": "409",
-      "ms": 11.39
+      "ms": 14.82
     },
     {
       "id": "T23",
       "name": "Return without explanation rejected",
       "result": "PASS",
       "detail": "400",
-      "ms": 20.51
+      "ms": 21.06
     },
     {
       "id": "T24",
       "name": "Editor returns with explanation",
       "result": "PASS",
       "detail": "302",
-      "ms": 6.09
+      "ms": 7.01
     },
     {
       "id": "T25",
       "name": "Return comment reaches author",
       "result": "PASS",
       "detail": "True",
-      "ms": 0.34
+      "ms": 0.43
     },
     {
       "id": "T26",
       "name": "Stale edit returns conflict",
       "result": "PASS",
       "detail": "409",
-      "ms": 12.66
+      "ms": 13.75
     },
     {
       "id": "T27",
       "name": "Corrected version is saved",
       "result": "PASS",
       "detail": "302",
-      "ms": 8.94
+      "ms": 10.72
     },
     {
       "id": "T28",
       "name": "Revision history contains two snapshots",
       "result": "PASS",
       "detail": "2",
-      "ms": 49.56
+      "ms": 49.1
     },
     {
       "id": "T29",
@@ -211,64 +211,74 @@
       "id": "T30",
       "name": "Repeated submission does not duplicate decision",
       "result": "PASS",
-      "detail": "302",
-      "ms": 4.28
+      "detail": {
+        "status": 302,
+        "kind": "Submitted",
+        "total_and_kind_before": "3|2",
+        "total_and_kind_after": "3|2"
+      },
+      "ms": 104.86
     },
     {
       "id": "T31",
       "name": "Editor publishes reviewed article",
       "result": "PASS",
       "detail": "302",
-      "ms": 10.19
+      "ms": 9.76
     },
     {
       "id": "T32",
       "name": "Repeated publication is idempotent",
       "result": "PASS",
-      "detail": "302",
-      "ms": 2.58
+      "detail": {
+        "status": 302,
+        "kind": "Published",
+        "total_and_kind_before": "4|1",
+        "total_and_kind_after": "4|1"
+      },
+      "ms": 105.38
     },
     {
       "id": "T33",
       "name": "Publication event exists once",
       "result": "PASS",
       "detail": "1",
-      "ms": 48.78
+      "ms": 56.31
     },
     {
       "id": "T34",
       "name": "Published material becomes public",
       "result": "PASS",
       "detail": "200",
-      "ms": 4.31
+      "ms": 11.45
     },
     {
       "id": "T35",
       "name": "Search finds published title",
       "result": "PASS",
       "detail": "True",
-      "ms": 31.94
+      "ms": 32.69
     },
     {
       "id": "T36",
       "name": "Search without matches has helpful empty state",
       "result": "PASS",
       "detail": "True",
-      "ms": 4.81
+      "ms": 4.88
     },
     {
       "id": "T37",
       "name": "Search SQL metacharacters are harmless",
       "result": "PASS",
       "detail": "200",
-      "ms": 4.07
+      "ms": 4.94
     },
     {
       "id": "T38",
       "name": "Published records cannot be edited by author",
       "result": "PASS",
       "detail": "409",
-      "ms": 4.98
+      "ms": 5.58
     },
     {
       "id": "T39",
@@ -282,7 +292,7 @@
       "name": "Security headers are present",
       "result": "PASS",
       "detail": "True",
-      "ms": 50.3
+      "ms": 87.31
     },
     {
       "id": "T41",
@@ -291,15 +301,50 @@
       "detail": {
         "requests": 50,
         "concurrency": 1,
-        "median_ms": 4.09,
-        "p95_ms": 4.8,
-        "min_ms": 3.71,
-        "max_ms": 15.11,
+        "median_ms": 4.67,
+        "p95_ms": 17.53,
+        "min_ms": 3.92,
+        "max_ms": 24.59,
         "scope": "Loopback HTTP, warm application, small demo database; not a load capacity claim"
       },
       "ms": 0.0
+    },
+    {
+      "id": "T42",
+      "name": "Title: padded short value rejected",
+      "result": "PASS",
+      "detail": "400",
+      "ms": 3.71
+    },
+    {
+      "id": "T43",
+      "name": "Summary: padded short value rejected",
+      "result": "PASS",
+      "detail": "400",
+      "ms": 3.68
+    },
+    {
+      "id": "T44",
+      "name": "Body: padded short value rejected",
+      "result": "PASS",
+      "detail": "400",
+      "ms": 3.7
+    },
+    {
+      "id": "T45",
+      "name": "ImageAlt: padded short value rejected",
+      "result": "PASS",
+      "detail": "400",
+      "ms": 3.19
+    },
+    {
+      "id": "T46",
+      "name": "DisplayName: padded short value rejected",
+      "result": "PASS",
+      "detail": "400",
+      "ms": 8.5
     }
   ],
-  "passed": 41,
+  "passed": 46,
   "failed": 0
 }

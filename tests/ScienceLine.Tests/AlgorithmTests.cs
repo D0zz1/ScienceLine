@@ -6,6 +6,26 @@ namespace ScienceLine.Tests;
 public class AlgorithmTests
 {
     [Theory]
+    [InlineData(nameof(ArticleForm.Title), 5)]
+    [InlineData(nameof(ArticleForm.Summary), 20)]
+    [InlineData(nameof(ArticleForm.Body), 50)]
+    [InlineData(nameof(ArticleForm.ImageAlt), 5)]
+    [InlineData(nameof(RegisterForm.DisplayName), 2)]
+    public void MinimumLengthUsesTrimmedText(string propertyName, int minimum)
+    {
+        object form = propertyName == nameof(RegisterForm.DisplayName) ? new RegisterForm() : new ArticleForm();
+        var property = form.GetType().GetProperty(propertyName)!;
+        var context = new ValidationContext(form) { MemberName = propertyName };
+        foreach (var length in new[] { minimum - 1, minimum })
+        {
+            var value = new string('x', length);
+            property.SetValue(form, "  " + value + "  ");
+            Assert.Equal(value, property.GetValue(form));
+            Assert.Equal(length == minimum, Validator.TryValidateProperty(property.GetValue(form), context, []));
+        }
+    }
+
+    [Theory]
     [InlineData("a\nb","a\nc\nb")]
     [InlineData("a\nb\nc","b")]
     [InlineData("","текст")]

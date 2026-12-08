@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$PgBin,[string]$Python='python',[string]$Node='node',[string]$EvidenceDirectory='docs/evidence/quality')
+param([Parameter(Mandatory=$true)][string]$PgBin,[string]$CloneAdmin='postgres',[switch]$PrepareOnly,[string]$Python='python',[string]$Node='node',[string]$EvidenceDirectory='docs/evidence/quality')
 $ErrorActionPreference='Stop'
 $qualityRoot=Split-Path $PSScriptRoot -Parent
 $qualityOriginal=Get-Content -LiteralPath (Join-Path $qualityRoot '.local/settings.json') -Raw | ConvertFrom-Json
@@ -9,9 +9,19 @@ $qualityEnvNames=@('PGPASSWORD','ASPNETCORE_ENVIRONMENT','ASPNETCORE_URLS','Conn
 $qualityPrevious=@{};foreach($qualityName in $qualityEnvNames){$qualityPrevious[$qualityName]=[Environment]::GetEnvironmentVariable($qualityName,'Process')}
 $qualityServer=$null
 try {
+ # Authenticate as the provisioning role via pgpass or a process-scoped secret.
+ if($CloneAdmin -eq 'scienceline'){throw 'Use a separate PostgreSQL provisioning role.'}
+ $env:PGPASSWORD=$env:SCIENCELINE_CLONE_ADMIN_PASSWORD
+ & (Join-Path $PgBin 'createdb.exe') -w -h 127.0.0.1 -p $qualityOriginal.DbPort -U $CloneAdmin --owner=scienceline --template=scienceline $qualityDatabase
+ if($LASTEXITCODE -ne 0){throw 'Clone creation failed. Check provisioning credentials and stop connections to the source database.'}
  $env:PGPASSWORD=$qualityOriginal.DbPassword
- & (Join-Path $PgBin 'createdb.exe') -h 127.0.0.1 -p $qualityOriginal.DbPort -U scienceline -T scienceline $qualityDatabase
- if($LASTEXITCODE -ne 0){throw 'Clone failed. Stop your source backend first; no existing connections were terminated.'}
+ $probeSql='SELECT current_database(),current_user,r.rolcreatedb,r.rolsuper,pg_get_userbyid(d.datdba),(SELECT count(*) FROM "__EFMigrationsHistory") FROM pg_roles r JOIN pg_database d ON d.datname=current_database() WHERE r.rolname=current_user'
+ $probe=& (Join-Path $PgBin 'psql.exe') -X -w -h 127.0.0.1 -p $qualityOriginal.DbPort -U scienceline -d $qualityDatabase -At -v ON_ERROR_STOP=1 -c $probeSql
+ if($LASTEXITCODE -ne 0 -or $probe -notmatch "^$qualityDatabase\|scienceline\|f\|f\|scienceline\|[1-9][0-9]*$"){
+    throw "Unexpected clone ownership, application privileges, or migrations. Inspect the newly created database $qualityDatabase."
+ }
+ Write-Output "Verified clone: database|application role|createdb|superuser|owner|migrations = $probe"
+ if($PrepareOnly){return}
  $qualitySettings=@{Database=$qualityDatabase;DbPort=$qualityOriginal.DbPort;DbPassword=$qualityOriginal.DbPassword;DemoPassword=$qualityOriginal.DemoPassword;AppPort=5181}
  $qualitySettingsPath=Join-Path $qualityLocal 'settings.json'
  $qualitySettings | ConvertTo-Json | Set-Content -LiteralPath $qualitySettingsPath -Encoding utf8

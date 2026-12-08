@@ -1,0 +1,11 @@
+{
+  "result": "PASS",
+  "superuser": false,
+  "database": "scienceline_quality_20261123180102_f1f5ab",
+  "owner": "scienceline",
+  "provisioning_role": "postgres",
+  "migrations": 1,
+  "application_role": "scienceline",
+  "mode": "PrepareOnly",
+  "createdb": false
+}
